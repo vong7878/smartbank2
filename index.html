@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="lo">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ໜ້າແອັດມິນ (Admin Control Hub)</title>
+    <title>ແອັດມິນ (Admin Control Hub - Standalone)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -63,55 +64,37 @@
 </head>
 <body class="admin-bg min-h-screen flex flex-col selection:bg-emerald-400 selection:text-slate-950">
 
-    <!-- ========================================================================
-         ໜ້າຈໍລັອກ PIN ແອັດມິນ (Optional Admin PIN Lock Screen)
-         ======================================================================== -->
     <div id="adminPinOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
         <div class="admin-card gold-ring rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center text-2xl text-slate-950 font-extrabold shadow-lg">
-                🛡️
-            </div>
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center text-2xl text-slate-950 font-extrabold shadow-lg">🛡️</div>
             <div>
                 <h2 class="text-lg sm:text-xl font-extrabold text-amber-300">ລັອກໜ້າຄວບຄຸມແອັດມິນ</h2>
                 <p class="text-xs text-slate-400 mt-1">ປ້ອນລະຫັດ PIN 4 ຫຼັກເພື່ອເຂົ້າໃຊ້ລະບົບຈັດການ</p>
-                <p class="text-[11px] font-mono text-emerald-300 mt-1.5 bg-emerald-500/10 border border-emerald-400/30 rounded-xl py-1 px-2 inline-block">
-                    PIN ທົດລອງ: 2026
-                </p>
+                <p class="text-[11px] font-mono text-emerald-300 mt-1.5 bg-emerald-500/10 border border-emerald-400/30 rounded-xl py-1 px-2 inline-block">PIN ທົດລອງ: 2026</p>
             </div>
             <input id="adminPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-44 mx-auto block text-center tracking-[0.6em] text-2xl font-mono font-extrabold bg-slate-900 border-2 border-emerald-500/50 focus:border-amber-400 rounded-2xl py-2.5 text-white focus:outline-none">
             <p id="adminPinErrMsg" class="hidden text-xs font-bold text-rose-400">ລະຫັດ PIN ບໍ່ຖືກຕ້ອງ ກະລຸນາລອງໃໝ່</p>
-            <button type="button" id="btnUnlockAdminPin" class="tap-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 font-extrabold text-sm shadow-lg">
-                ປົດລັອກໜ້າແອັດມິນ
-            </button>
+            <button type="button" id="btnUnlockAdminPin" class="tap-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 font-extrabold text-sm shadow-lg">ປົດລັອກໜ້າແອັດມິນ</button>
         </div>
     </div>
 
-    <!-- ແຈ້ງເຕືອນ Toast ພາສາລາວ -->
     <div id="adminToast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900/95 border border-emerald-400/60 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold">
         <span id="adminToastIcon">✅</span>
         <span id="adminToastMsg">ດຳເນີນການສຳເລັດແລ້ວ</span>
     </div>
 
-    <!-- ========================================================================
-         ແຖບຫົວດ້ານເທິງ (Top Header Bar)
-         ======================================================================== -->
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-emerald-500/25 px-3 sm:px-6 py-3">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <!-- ປຸ່ມເປີດ Drawer ສຳລັບມືຖື -->
-                <button type="button" id="btnMobileDrawer" class="lg:hidden tap-btn w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 flex items-center justify-center text-lg text-emerald-300" aria-label="ເປີດເມນູ">
-                    ☰
-                </button>
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-400 flex items-center justify-center text-xl sm:text-2xl text-slate-950 font-extrabold shadow-lg">
-                    🛡️
-                </div>
+                <button type="button" id="btnMobileDrawer" class="lg:hidden tap-btn w-10 h-10 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/35 flex items-center justify-center text-lg text-emerald-300" aria-label="ເປີດເມນູ">☰</button>
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-amber-400 flex items-center justify-center text-xl sm:text-2xl text-slate-950 font-extrabold shadow-lg">🛡️</div>
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="text-base sm:text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-300">
                             ໜ້າແອັດມິນ (Admin Control Hub)
                         </h1>
                         <span id="adminDataModeBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
-                            ● ໂໝດຂໍ້ມູນຕົວຢ່າງ
+                            ● ໂຄດແອັດມິນແຍກຕ່າງຫາກ
                         </span>
                     </div>
                     <p class="text-[11px] text-slate-400 hidden sm:block">ສູນຄວບຄຸມບັນຊີ • ການໂອນເງິນທົ່ວໂລກ • ຊີດບັນທຶກການເຄື່ອນໄຫວ • ຕັ້ງຄ່າລະບົບ</p>
@@ -130,82 +113,54 @@
         </div>
     </header>
 
-    <!-- ========================================================================
-         ໂຄງສ້າງຫຼັກ: Sidebar (Desktop & Mobile Drawer) + Main Content
-         ======================================================================== -->
     <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex gap-5 relative">
-
-        <!-- ພື້ນຫຼັງມືດເມື່ອເປີດ Drawer ໃນມືຖື -->
         <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs lg:hidden"></div>
 
-        <!-- ແຖບຂ້າງ Sidebar / Mobile Drawer -->
         <aside id="adminSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 lg:w-64 shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out flex flex-col gap-4 bg-slate-950/95 lg:bg-transparent p-4 lg:p-0 border-r lg:border-r-0 border-emerald-500/25 overflow-y-auto">
             <div class="admin-card rounded-3xl p-3 space-y-1.5">
-                <div class="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                    ເມນູຄວບຄຸມຫຼັກ
-                </div>
+                <div class="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">ເມນູຄວບຄຸມຫຼັກ</div>
                 <button type="button" data-sec="overview" class="side-nav-btn w-full text-left px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 shadow flex items-center gap-2.5 transition">
-                    <span>📊</span>
-                    <span>ພາບລວມລະບົບ</span>
+                    <span>📊</span><span>ພາບລວມລະບົບ</span>
                 </button>
                 <button type="button" data-sec="accounts" class="side-nav-btn w-full text-left px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2.5 transition">
-                    <span>👥</span>
-                    <span>ຈັດການບັນຊີ & ຜູ້ໃຊ້</span>
+                    <span>👥</span><span>ຈັດການບັນຊີ &amp; ຜູ້ໃຊ້</span>
                 </button>
                 <button type="button" data-sec="sheet" class="side-nav-btn w-full text-left px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2.5 transition">
-                    <span>📑</span>
-                    <span>ຊີດເຄື່ອນໄຫວ & ໂອນເງິນ</span>
+                    <span>📑</span><span>ຊີດເຄື່ອນໄຫວ &amp; ໂອນເງິນ</span>
                 </button>
                 <button type="button" data-sec="settings" class="side-nav-btn w-full text-left px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2.5 transition">
-                    <span>⚙️</span>
-                    <span>ຕັ້ງຄ່າລະບົບ & ຄລາວ</span>
+                    <span>⚙️</span><span>ຕັ້ງຄ່າລະບົບ &amp; ຄລາວ</span>
                 </button>
             </div>
 
-            <!-- ສະຖານະລະບົບ ແລະ ປຸ່ມຈັດການຂໍ້ມູນດ່ວນ -->
             <div class="admin-card gold-ring rounded-3xl p-4 space-y-3">
                 <div class="text-xs font-extrabold text-amber-300">⚡ ຄວບຄຸມຂໍ້ມູນລະບົບ</div>
-                <div id="sidebarSyncHint" class="text-[11px] text-slate-400 leading-relaxed">
-                    ບັນທຶກຂໍ້ມູນອັດຕະໂນມັດລົງ LocalStorage ທຸກຄັ້ງທີ່ມີການປ່ຽນແປງ.
-                </div>
+                <div class="text-[11px] text-slate-400 leading-relaxed">ບັນທຶກຂໍ້ມູນອັດຕະໂນມັດລົງ LocalStorage ທຸກຄັ້ງທີ່ມີການປ່ຽນແປງ.</div>
                 <div class="space-y-2 pt-1">
-                    <button type="button" id="btnSideFreshData" class="tap-btn w-full py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs font-extrabold text-amber-200">
-                        🌱 ເລີ່ມຂໍ້ມູນໃໝ່ (Clear/Fresh)
-                    </button>
-                    <button type="button" id="btnSideDemoData" class="tap-btn w-full py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-xs font-extrabold text-emerald-200">
-                        🧪 ໂຫຼດຂໍ້ມູນຕົວຢ່າງ (Demo)
-                    </button>
+                    <button type="button" id="btnSideFreshData" class="tap-btn w-full py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-xs font-extrabold text-amber-200">🌱 ເລີ່ມຂໍ້ມູນໃໝ່ (Clear/Fresh)</button>
+                    <button type="button" id="btnSideDemoData" class="tap-btn w-full py-2 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-xs font-extrabold text-emerald-200">🧪 ໂຫຼດຂໍ້ມູນຕົວຢ່າງ (Demo)</button>
                 </div>
             </div>
         </aside>
 
-        <!-- ພື້ນທີ່ເນື້ອຫາຫຼັກດ້ານຂວາ -->
         <main class="flex-1 min-w-0 space-y-5">
-
-            <!-- ================================================================
-                 1. ພາບລວມລະບົບ (Dashboard Overview)
-                 ================================================================ -->
             <section id="secOverview" class="admin-section space-y-5">
-                <!-- 4 ກາດ KPI ຫຼັກ -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
                     <div class="admin-card emerald-ring rounded-3xl p-4 sm:p-5">
                         <div class="text-xs font-bold text-emerald-300 mb-1">👥 ບັນຊີທັງໝົດ</div>
                         <div id="kpiTotalAccounts" class="text-2xl font-extrabold text-white">0</div>
                         <p id="kpiAccountsSub" class="text-[11px] text-slate-400 mt-1">Active: 0 • Frozen: 0 • Pending: 0</p>
                     </div>
-
                     <div class="admin-card rounded-3xl p-4 sm:p-5">
-                        <div class="text-xs font-bold text-teal-300 mb-1">🌍 ຍອດໂອນເງິນ & ທຸລະກຳ</div>
+                        <div class="text-xs font-bold text-teal-300 mb-1">🌍 ຍອດໂອນເງິນ &amp; ທຸລະກຳ</div>
                         <div id="kpiTransferVolume" class="text-xl sm:text-2xl font-extrabold text-emerald-300 truncate">$0.00</div>
                         <p id="kpiVolumeSub" class="text-[11px] text-slate-400 mt-1">ລວມຍອດທຸລະກຳທີ່ອະນຸມັດແລ້ວ</p>
                     </div>
-
                     <div class="admin-card gold-ring rounded-3xl p-4 sm:p-5">
                         <div class="text-xs font-bold text-amber-300 mb-1">⏳ ລໍຖ້າອະນຸມັດ / ແຈ້ງເຕືອນ</div>
                         <div id="kpiPendingCount" class="text-2xl font-extrabold text-amber-300">0</div>
                         <p class="text-[11px] text-slate-400 mt-1">ລາຍການໂອນເງິນທີ່ລໍຖ້າກວດສອບ</p>
                     </div>
-
                     <div class="admin-card rounded-3xl p-4 sm:p-5">
                         <div class="text-xs font-bold text-cyan-300 mb-1">📑 ລາຍການໃນຊີດເຄື່ອນໄຫວ</div>
                         <div id="kpiSheetRows" class="text-2xl font-extrabold text-cyan-300">0</div>
@@ -213,29 +168,17 @@
                     </div>
                 </div>
 
-                <!-- ປຸ່ມດຳເນີນການດ່ວນ (Quick Actions Bar) -->
                 <div class="admin-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2.5">
                     <div class="text-xs sm:text-sm font-extrabold text-emerald-300">⚡ ທາງລັດຈັດການດ່ວນ (Quick Actions)</div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" id="qaApproveFirstPending" class="tap-btn px-3 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs">
-                            ✓ ອະນຸມັດລາຍການລໍຖ້າທຳອິດ
-                        </button>
-                        <button type="button" id="qaGoAddAccount" class="tap-btn px-3 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/50 text-teal-200 font-extrabold text-xs">
-                            + ເພີ່ມບັນຊີໃໝ່
-                        </button>
-                        <button type="button" id="qaGoLogRow" class="tap-btn px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-extrabold text-xs">
-                            ✍️ ບັນທຶກແຖວເຄື່ອນໄຫວ
-                        </button>
-                        <button type="button" id="qaExportCsv" class="tap-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">
-                            📊 Export CSV
-                        </button>
-                        <button type="button" id="qaExportJson" class="tap-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">
-                            📤 Export JSON
-                        </button>
+                        <button type="button" id="qaApproveFirstPending" class="tap-btn px-3 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs">✓ ອະນຸມັດລາຍການລໍຖ້າທຳອິດ</button>
+                        <button type="button" id="qaGoAddAccount" class="tap-btn px-3 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/50 text-teal-200 font-extrabold text-xs">+ ເພີ່ມບັນຊີໃໝ່</button>
+                        <button type="button" id="qaGoLogRow" class="tap-btn px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-extrabold text-xs">✍️ ບັນທຶກແຖວເຄື່ອນໄຫວ</button>
+                        <button type="button" id="qaExportCsv" class="tap-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">📊 Export CSV</button>
+                        <button type="button" id="qaExportJson" class="tap-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">📤 Export JSON</button>
                     </div>
                 </div>
 
-                <!-- ກຣາຟ HTML5 Canvas 2 ຊຸດພ້ອມ Hover Tooltips -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
                     <div class="lg:col-span-7 admin-card rounded-3xl p-4 sm:p-5 flex flex-col">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -264,38 +207,27 @@
                     </div>
                 </div>
 
-                <!-- ຄິວໂອນເງິນທີ່ລໍຖ້າອະນຸມັດ (Pending Approval Queue) -->
                 <div class="admin-card gold-ring rounded-3xl p-4 sm:p-5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-sm sm:text-base font-extrabold text-amber-300">⏳ ຄິວການໂອນເງິນທີ່ລໍຖ້າອະນຸມັດ (Pending Transfers)</h2>
-                            <p class="text-[11px] text-slate-400">ອະນຸມັດເພື່ອໂອນຍອດເງິນໄປບັນຊີປາຍທາງ ແລະ ອັບເດດຊີດທັນທີ ຫຼື ປະຕິເສດລາຍການ</p>
-                        </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-amber-300">⏳ ຄິວການໂອນເງິນທີ່ລໍຖ້າອະນຸມັດ (Pending Transfers)</h2>
+                        <p class="text-[11px] text-slate-400">ອະນຸມັດເພື່ອໂອນຍອດເງິນໄປບັນຊີປາຍທາງ ແລະ ອັບເດດຊີດທັນທີ ຫຼື ປະຕິເສດລາຍການ</p>
                     </div>
-                    <div id="overviewPendingList" class="space-y-2">
-                        <!-- ຈະຖືກ render ດ້ວຍ JavaScript -->
-                    </div>
+                    <div id="overviewPendingList" class="space-y-2"></div>
                 </div>
             </section>
 
-            <!-- ================================================================
-                 2. ຈັດການບັນຊີ & ຜູ້ໃຊ້ (Account & User Management)
-                 ================================================================ -->
             <section id="secAccounts" class="admin-section hidden space-y-5">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-                    <!-- ຟອມເພີ່ມບັນຊີ / ຜູ້ໃຊ້ໃໝ່ -->
                     <div class="lg:col-span-5 admin-card emerald-ring rounded-3xl p-4 sm:p-5 h-fit space-y-3.5">
                         <div>
                             <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">➕ ສ້າງບັນຊີ / ຜູ້ໃຊ້ໃໝ່</h2>
                             <p class="text-xs text-slate-400">ເພີ່ມບັນຊີພາຍໃນ ຫຼື ບັນຊີຜູ້ໃຊ້ສາກົນພ້ອມກຳນົດສະກຸນເງິນ ແລະ ສະຖານະ</p>
                         </div>
-
                         <form id="createAccountForm" class="space-y-3">
                             <div>
                                 <label for="accNameInput" class="block text-xs font-bold text-slate-300 mb-1">ຊື່ເຈົ້າຂອງບັນຊີ / ຜູ້ໃຊ້</label>
                                 <input id="accNameInput" type="text" required placeholder="ເຊັ່ນ: ວິລະສັກ ພົມມະວົງ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
                             </div>
-
                             <div class="grid grid-cols-2 gap-2.5">
                                 <div>
                                     <label for="accIdInput" class="block text-xs font-bold text-slate-300 mb-1">ລະຫັດບັນຊີ (ID)</label>
@@ -312,12 +244,10 @@
                                     </select>
                                 </div>
                             </div>
-
                             <div>
                                 <label for="accHandleInput" class="block text-xs font-bold text-slate-300 mb-1">ອີເມວ / Handle / ພາກພື້ນ</label>
                                 <input id="accHandleInput" type="text" required placeholder="ເຊັ່ນ: vilasak@laobank.io • ວຽງຈັນ" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
                             </div>
-
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
                                     <label for="accInitBalInput" class="block text-xs font-bold text-slate-300 mb-1">ຍອດເລີ່ມຕົ້ນ</label>
@@ -341,20 +271,15 @@
                                     </select>
                                 </div>
                             </div>
-
-                            <button type="submit" class="tap-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold text-sm shadow-lg">
-                                + ສ້າງບັນຊີ ແລະ ບັນທຶກລົງຊີດ
-                            </button>
+                            <button type="submit" class="tap-btn w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold text-sm shadow-lg">+ ສ້າງບັນຊີ ແລະ ບັນທຶກລົງຊີດ</button>
                         </form>
                     </div>
 
-                    <!-- ລາຍຊື່ບັນຊີ + ຄົ້ນຫາ + ກັ່ນຕອງ + ປັບຍອດ/ອາຍັດບັນຊີ -->
                     <div class="lg:col-span-7 admin-card rounded-3xl p-4 sm:p-5 space-y-3.5">
                         <div>
                             <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">👥 ລາຍຊື່ບັນຊີ ແລະ ຜູ້ໃຊ້ທັງໝົດ</h2>
                             <p class="text-xs text-slate-400">ຄົ້ນຫາ, ກັ່ນຕອງສະຖານະ/ສະກຸນເງິນ, ຝາກ/ຖອນປັບຍອດ ຫຼື ອາຍັດ/ປົດອາຍັດບັນຊີ</p>
                         </div>
-
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <input id="accSearchInput" type="text" placeholder="🔍 ຄົ້ນຫາຊື່, ACC-ID, ອີເມວ..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
                             <select id="accStatusFilter" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
@@ -372,22 +297,16 @@
                                 <option value="EUR">EUR</option>
                             </select>
                         </div>
-
-                        <div id="accountsDirectoryList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
-                            <!-- ຈະຖືກ render ດ້ວຍ JavaScript -->
-                        </div>
+                        <div id="accountsDirectoryList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- ================================================================
-                 3. ຊີດບັນທຶກການເຄື່ອນໄຫວ & ການໂອນເງິນ (Activity & Transfer Sheet)
-                 ================================================================ -->
             <section id="secSheet" class="admin-section hidden space-y-5">
                 <div class="admin-card emerald-ring rounded-3xl p-4 sm:p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">📑 ຊີດບັນທຶກການເຄື່ອນໄຫວ & ການໂອນເງິນ (Activity & Transfer Ledger)</h2>
+                            <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">📑 ຊີດບັນທຶກການເຄື່ອນໄຫວ &amp; ການໂອນເງິນ (Activity &amp; Transfer Ledger)</h2>
                             <p class="text-xs text-slate-400">ເຊື່ອມຕໍ່ແບບສົດກັບການອະນຸມັດ/ປະຕິເສດການໂອນເງິນ, ການປັບຍອດບັນຊີ ແລະ ການເພີ່ມແຖວໃໝ່</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -396,7 +315,6 @@
                         </div>
                     </div>
 
-                    <!-- ຟອມເພີ່ມແຖວໃໝ່ / ບັນທຶກການໂອນເງິນລົງໃນຊີດ -->
                     <form id="manualSheetRowForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2 bg-slate-900/85 p-3 rounded-2xl border border-emerald-500/25">
                         <select id="msType" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
                             <option value="ໂອນເງິນ">🌍 ໂອນເງິນ</option>
@@ -418,16 +336,13 @@
                             <option value="ລໍຖ້າອະນຸມັດ">ລໍຖ້າອະນຸມັດ</option>
                             <option value="ສຳເລັດ">ສຳເລັດ</option>
                         </select>
-                        <button type="submit" class="tap-btn py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold text-xs">
-                            + ເພີ່ມແຖວ
-                        </button>
+                        <button type="submit" class="tap-btn py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold text-xs">+ ເພີ່ມແຖວ</button>
                     </form>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <input id="msNote" type="text" placeholder="📝 ໝາຍເຫດ / ລາຍລະອຽດການເຄື່ອນໄຫວ (ບໍ່ບັງຄັບ)" class="sm:col-span-3 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-400">
                     </div>
 
-                    <!-- ຕົວກັ່ນຕອງຊີດ -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <select id="shFilterType" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
                             <option value="all">ທຸກປະເພດ</option>
@@ -445,7 +360,6 @@
                         <input id="shFilterSearch" type="text" placeholder="🔍 ຄົ້ນຫາ ID, ຕົ້ນທາງ, ປາຍທາງ, ໝາຍເຫດ..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
                     </div>
 
-                    <!-- ຕາຕະລາງຊີດບັນທຶກການເຄື່ອນໄຫວ -->
                     <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/85">
                         <table class="w-full text-left border-collapse min-w-[920px] text-xs">
                             <thead>
@@ -462,26 +376,19 @@
                                     <th class="py-2.5 px-3 text-center">ຈັດການ</th>
                                 </tr>
                             </thead>
-                            <tbody id="adminSheetTbody" class="divide-y divide-slate-800/80">
-                                <!-- ຈະຖືກ render ດ້ວຍ JavaScript -->
-                            </tbody>
+                            <tbody id="adminSheetTbody" class="divide-y divide-slate-800/80"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- ================================================================
-                 4. ຕັ້ງຄ່າລະບົບ & ການເຊື່ອມຕໍ່ຄລາວ (System & Cloud Sync Settings)
-                 ================================================================ -->
             <section id="secSettings" class="admin-section hidden space-y-5">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-                    <!-- ຕັ້ງຄ່າອັດຕາແລກປ່ຽນ (LAK, USD, VND, THB, EUR) -->
                     <div class="lg:col-span-6 admin-card emerald-ring rounded-3xl p-4 sm:p-5 space-y-3">
                         <div>
                             <h2 class="text-base sm:text-lg font-extrabold text-emerald-300">💱 ອັດຕາແລກປ່ຽນສະກຸນເງິນ (ຕໍ່ 1 USD)</h2>
                             <p class="text-xs text-slate-400">ກຳນົດອັດຕາອ້າງອີງສຳລັບການແປງຍອດໂອນເງິນ ແລະ ກຣາຟພາບລວມ</p>
                         </div>
-
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                             <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
                                 <span class="font-bold text-slate-200">🇱🇦 LAK (₭)</span>
@@ -500,19 +407,14 @@
                                 <input id="cfgRateEur" type="number" step="0.01" min="0.01" class="w-28 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 font-mono font-extrabold text-purple-300 text-right">
                             </div>
                         </div>
-
-                        <button type="button" id="btnSaveFxRates" class="tap-btn w-full py-2.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm">
-                            💾 ບັນທຶກອັດຕາແລກປ່ຽນ
-                        </button>
+                        <button type="button" id="btnSaveFxRates" class="tap-btn w-full py-2.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm">💾 ບັນທຶກອັດຕາແລກປ່ຽນ</button>
                     </div>
 
-                    <!-- ວົງເງິນໂອນ, ເກນອະນຸມັດ ແລະ PIN ແອັດມິນ -->
                     <div class="lg:col-span-6 admin-card gold-ring rounded-3xl p-4 sm:p-5 space-y-3">
                         <div>
-                            <h2 class="text-base sm:text-lg font-extrabold text-amber-300">🛡️ ວົງເງິນໂອນ, ເກນອະນຸມັດ & ລະຫັດ PIN</h2>
+                            <h2 class="text-base sm:text-lg font-extrabold text-amber-300">🛡️ ວົງເງິນໂອນ, ເກນອະນຸມັດ &amp; ລະຫັດ PIN</h2>
                             <p class="text-xs text-slate-400">ລາຍການໂອນທີ່ເກີນເກນອະນຸມັດຈະເຂົ້າສູ່ສະຖານະ "ລໍຖ້າອະນຸມັດ" ໂດຍອັດຕະໂນມັດ</p>
                         </div>
-
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                             <div>
                                 <label for="cfgMaxTransferUsd" class="block font-bold text-slate-300 mb-1">ວົງເງິນໂອນສູງສຸດ (USD)</label>
@@ -523,45 +425,32 @@
                                 <input id="cfgApprovalThresholdUsd" type="number" step="10" min="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 font-mono font-bold text-amber-300">
                             </div>
                         </div>
-
                         <div class="flex flex-wrap items-center gap-2 pt-1">
                             <input id="cfgNewPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN ໃໝ່ 4 ຫຼັກ (ຄ່າເລີ່ມຕົ້ນ 2026)" class="flex-1 min-w-[160px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
-                            <button type="button" id="btnUpdateAdminPin" class="tap-btn px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
-                                ປ່ຽນ PIN
-                            </button>
+                            <button type="button" id="btnUpdateAdminPin" class="tap-btn px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">ປ່ຽນ PIN</button>
                             <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 cursor-pointer select-none px-2">
                                 <input id="cfgPinEnabled" type="checkbox" class="w-4 h-4 accent-emerald-400">
                                 <span>ເປີດໃຊ້ PIN</span>
                             </label>
                         </div>
-
-                        <button type="button" id="btnSaveLimitsAndPin" class="tap-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">
-                            💾 ບັນທຶກການຕັ້ງຄ່າຄວາມປອດໄພ & ວົງເງິນ
-                        </button>
+                        <button type="button" id="btnSaveLimitsAndPin" class="tap-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">💾 ບັນທຶກການຕັ້ງຄ່າຄວາມປອດໄພ &amp; ວົງເງິນ</button>
                     </div>
                 </div>
 
-                <!-- ຕັ້ງຄ່າ Firebase & Google Apps Script Webhook URL -->
                 <div class="admin-card rounded-3xl p-4 sm:p-5 space-y-3.5">
                     <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-teal-300">☁️ ຕັ້ງຄ່າການເຊື່ອມຕໍ່ຄລາວ (Firebase & Google Apps Script Webhook)</h2>
+                        <h2 class="text-base sm:text-lg font-extrabold text-teal-300">☁️ ຕັ້ງຄ່າການເຊື່ອມຕໍ່ຄລາວ (Firebase &amp; Google Apps Script Webhook)</h2>
                         <p class="text-xs text-slate-400">ບັນທຶກ URL ຫຼື JSON Config ໄວ້ໃນ LocalStorage ແລະ ທົດສອບການສົ່ງຂໍ້ມູນຊີດ</p>
                     </div>
-
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                         <div class="space-y-2">
                             <label for="cfgSheetsWebhook" class="block text-xs font-bold text-emerald-300">Google Apps Script Webhook URL</label>
                             <input id="cfgSheetsWebhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
                             <div class="flex gap-2">
-                                <button type="button" id="btnSaveCloudUrls" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs">
-                                    ບັນທຶກ URL
-                                </button>
-                                <button type="button" id="btnTestWebhookSend" class="tap-btn px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/50 text-teal-200 font-extrabold text-xs">
-                                    🚀 ທົດສອບສົ່ງຂໍ້ມູນຊີດ
-                                </button>
+                                <button type="button" id="btnSaveCloudUrls" class="tap-btn px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs">ບັນທຶກ URL</button>
+                                <button type="button" id="btnTestWebhookSend" class="tap-btn px-3.5 py-2 rounded-xl bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/50 text-teal-200 font-extrabold text-xs">🚀 ທົດສອບສົ່ງຂໍ້ມູນຊີດ</button>
                             </div>
                         </div>
-
                         <div class="space-y-2">
                             <label for="cfgFirebaseJson" class="block text-xs font-bold text-amber-300">Firebase Config (JSON)</label>
                             <textarea id="cfgFirebaseJson" rows="3" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
@@ -569,16 +458,10 @@
                     </div>
                 </div>
             </section>
-
         </main>
     </div>
 
     <script>
-        /**
-         * ============================================================================
-         * 1. ລະບົບສຽງ UI ສັງເຄາະ Web Audio API (Click & Alert Sound Effects)
-         * ============================================================================
-         */
         class AdminSoundEngine {
             constructor() {
                 this.ctx = null;
@@ -663,28 +546,9 @@
             window._admToastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
         }
 
-        /**
-         * ============================================================================
-         * 2. State, PIN Hashing, Fresh vs Demo Mode & LocalStorage Persistence
-         * ============================================================================
-         */
-        const ADMIN_STORAGE_KEY = 'lao_admin_control_hub_v1';
-
-        const DEFAULT_FX_RATES = {
-            USD: 1,
-            LAK: 22000,
-            VND: 25400,
-            THB: 34.5,
-            EUR: 0.92
-        };
-
-        const CURRENCY_SYMBOLS = {
-            USD: '$',
-            LAK: '₭',
-            VND: '₫',
-            THB: '฿',
-            EUR: '€'
-        };
+        const ADMIN_STORAGE_KEY = 'lao_admin_control_hub_standalone_v1';
+        const DEFAULT_FX_RATES = { USD: 1, LAK: 22000, VND: 25400, THB: 34.5, EUR: 0.92 };
+        const CURRENCY_SYMBOLS = { USD: '$', LAK: '₭', VND: '₫', THB: '฿', EUR: '€' };
 
         function hashAdminPin(pinStr) {
             let h = 0x811c9dc5;
@@ -698,12 +562,7 @@
 
         function nowStamp() {
             const d = new Date();
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            const hh = String(d.getHours()).padStart(2, '0');
-            const mm = String(d.getMinutes()).padStart(2, '0');
-            return `${y}-${m}-${day} ${hh}:${mm}`;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         }
 
         function createFreshAdminState() {
@@ -754,12 +613,9 @@
         }
 
         let adminState = createDemoAdminState();
-        let adminUnlocked = true;
 
         function saveAdminState() {
-            try {
-                localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminState));
-            } catch (e) {}
+            try { localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminState)); } catch (e) {}
         }
 
         function loadAdminState() {
@@ -774,7 +630,6 @@
                             fxRates: { ...DEFAULT_FX_RATES, ...(parsed.fxRates || {}) }
                         };
                         if (adminState.pinEnabled && adminState.pinHash) {
-                            adminUnlocked = false;
                             document.getElementById('adminPinOverlay').classList.remove('hidden');
                         }
                         return;
@@ -799,11 +654,6 @@
             return `${sym}${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         }
 
-        /**
-         * ============================================================================
-         * 3. ການເຊື່ອມຕໍ່ຊີດບັນທຶກການເຄື່ອນໄຫວ & ການໂອນເງິນ (Linked Sheet Engine)
-         * ============================================================================
-         */
         function appendActivityRow({ type, source, target, amount, currency, status, note }) {
             const nextNum = 500 + adminState.activityRows.length + 1;
             const row = {
@@ -825,7 +675,6 @@
         function approveTransferRow(rowId) {
             const row = adminState.activityRows.find(r => r.id === rowId);
             if (!row || row.status !== 'ລໍຖ້າອະນຸມັດ') return;
-
             const amt = parseFloat(row.amount) || 0;
             const srcAcc = adminState.accounts.find(a => a.id === row.source);
             const tgtAcc = adminState.accounts.find(a => a.id === row.target);
@@ -833,20 +682,17 @@
             if (srcAcc && amt > 0) {
                 const srcRate = (adminState.fxRates && adminState.fxRates[srcAcc.currency]) || 1;
                 const rowRate = (adminState.fxRates && adminState.fxRates[row.currency]) || 1;
-                const dedInSrcCurr = (amt / rowRate) * srcRate;
-                srcAcc.balance = Math.max(0, (parseFloat(srcAcc.balance) || 0) - dedInSrcCurr);
+                srcAcc.balance = Math.max(0, (parseFloat(srcAcc.balance) || 0) - (amt / rowRate) * srcRate);
             }
             if (tgtAcc && amt > 0) {
                 const tgtRate = (adminState.fxRates && adminState.fxRates[tgtAcc.currency]) || 1;
                 const rowRate = (adminState.fxRates && adminState.fxRates[row.currency]) || 1;
-                const addInTgtCurr = (amt / rowRate) * tgtRate;
-                tgtAcc.balance = (parseFloat(tgtAcc.balance) || 0) + addInTgtCurr;
+                tgtAcc.balance = (parseFloat(tgtAcc.balance) || 0) + (amt / rowRate) * tgtRate;
             }
 
             row.status = 'ສຳເລັດ';
             row.timestamp = nowStamp();
             row.note = (row.note ? row.note + ' • ' : '') + 'ອະນຸມັດໂດຍແອັດມິນ';
-
             saveAdminState();
             adminAudio.playSuccess();
             toastLao(`ອະນຸມັດລາຍການ ${row.id} ແລະ ອັບເດດຍອດບັນຊີແລ້ວ`, '✅');
@@ -856,21 +702,14 @@
         function rejectTransferRow(rowId) {
             const row = adminState.activityRows.find(r => r.id === rowId);
             if (!row || row.status !== 'ລໍຖ້າອະນຸມັດ') return;
-
             row.status = 'ປະຕິເສດ';
             row.timestamp = nowStamp();
             row.note = (row.note ? row.note + ' • ' : '') + 'ປະຕິເສດໂດຍແອັດມິນ';
-
             saveAdminState();
             toastLao(`ປະຕິເສດລາຍການ ${row.id} ແລ້ວ`, '⛔', true);
             renderAllAdmin();
         }
 
-        /**
-         * ============================================================================
-         * 4. ກຣາຟ HTML5 Canvas ພ້ອມ Hover Tooltips (7-Day Volume & Currency Dist)
-         * ============================================================================
-         */
         let day7Series = [];
         let currPieSlices = [];
 
@@ -881,22 +720,15 @@
                 const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
                 const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
                 const lbl = i === 0 ? 'ມື້ນີ້' : `${d.getDate()}/${d.getMonth() + 1}`;
-                let incUsd = 0;
-                let outUsd = 0;
-
+                let incUsd = 0, outUsd = 0;
                 adminState.activityRows.forEach(r => {
                     if (r.status === 'ປະຕິເສດ') return;
                     if ((r.timestamp || '').startsWith(ymd)) {
                         const usd = convertAmountToUsd(r.amount, r.currency);
-                        if (r.type === 'ຝາກ/ຖອນ' || r.type === 'ປັບຍອດ') {
-                            incUsd += usd;
-                        } else if (r.type === 'ໂອນເງິນ') {
-                            outUsd += usd;
-                        }
+                        if (r.type === 'ຝາກ/ຖອນ' || r.type === 'ປັບຍອດ') incUsd += usd;
+                        else if (r.type === 'ໂອນເງິນ') outUsd += usd;
                     }
                 });
-
-                // ຖ້າບໍ່ມີຂໍ້ມູນມື້ນີ້ໃນໂໝດ Demo ໃຫ້ສະແດງຄ່າອ້າງອີງເບົາໆເພື່ອໃຫ້ກຣາຟເຫັນຊັດ
                 if (i === 0 && incUsd === 0 && outUsd === 0) {
                     adminState.activityRows.forEach(r => {
                         if (r.status === 'ປະຕິເສດ') return;
@@ -905,7 +737,6 @@
                         if (r.type === 'ໂອນເງິນ') outUsd += usd * 0.45;
                     });
                 }
-
                 days.push({ lbl, incUsd, outUsd });
             }
             return days;
@@ -919,7 +750,6 @@
             const h = parent.clientHeight || 240;
             canvas.width = w * dpr;
             canvas.height = h * dpr;
-
             const ctx = canvas.getContext('2d');
             ctx.scale(dpr, dpr);
             ctx.clearRect(0, 0, w, h);
@@ -948,7 +778,6 @@
                     ctx.fillStyle = 'rgba(16, 185, 129, 0.11)';
                     ctx.fillRect(padL + stepW * i, padT - 4, stepW, plotH + 8);
                 }
-
                 const hInc = (d.incUsd / maxVal) * plotH;
                 const hOut = (d.outUsd / maxVal) * plotH;
 
@@ -969,13 +798,7 @@
             });
         }
 
-        const CURR_COLORS = {
-            USD: '#34d399',
-            LAK: '#fbbf24',
-            VND: '#2dd4bf',
-            THB: '#38bdf8',
-            EUR: '#c084fc'
-        };
+        const CURR_COLORS = { USD: '#34d399', LAK: '#fbbf24', VND: '#2dd4bf', THB: '#38bdf8', EUR: '#c084fc' };
 
         function drawCurrencyDistributionChart(hoverIdx = -1) {
             const canvas = document.getElementById('currencyDistCanvas');
@@ -985,21 +808,17 @@
             const h = parent.clientHeight || 240;
             canvas.width = w * dpr;
             canvas.height = h * dpr;
-
             const ctx = canvas.getContext('2d');
             ctx.scale(dpr, dpr);
             ctx.clearRect(0, 0, w, h);
 
             const byCurrUsd = {};
             adminState.accounts.forEach(a => {
-                const u = convertAmountToUsd(a.balance, a.currency);
-                byCurrUsd[a.currency] = (byCurrUsd[a.currency] || 0) + u;
+                byCurrUsd[a.currency] = (byCurrUsd[a.currency] || 0) + convertAmountToUsd(a.balance, a.currency);
             });
-
             const entries = Object.keys(byCurrUsd)
                 .map(c => ({ curr: c, usd: byCurrUsd[c], color: CURR_COLORS[c] || '#94a3b8' }))
                 .filter(x => x.usd > 0);
-
             const total = entries.reduce((s, x) => s + x.usd, 0);
             currPieSlices = [];
 
@@ -1028,12 +847,8 @@
                 ctx.fill();
 
                 currPieSlices.push({
-                    curr: en.curr,
-                    usd: en.usd,
-                    pct: Math.round((en.usd / total) * 100),
-                    start: ang,
-                    end: ang + span,
-                    cx, cy, rIn, rOut
+                    curr: en.curr, usd: en.usd, pct: Math.round((en.usd / total) * 100),
+                    start: ang, end: ang + span, cx, cy, rIn, rOut
                 });
                 ang += span;
             });
@@ -1061,7 +876,6 @@
                     ctx.beginPath();
                     ctx.arc(lx, ly, 5, 0, Math.PI * 2);
                     ctx.fill();
-
                     ctx.fillStyle = idx === hoverIdx ? '#fbbf24' : '#e2e8f0';
                     ctx.font = 'bold 11px "Noto Sans Lao", sans-serif';
                     ctx.textAlign = 'left';
@@ -1077,9 +891,8 @@
             vCanvas.addEventListener('mousemove', (e) => {
                 if (!day7Series.length) return;
                 const rect = vCanvas.getBoundingClientRect();
-                const x = e.clientX - rect.left;
                 const plotW = Math.max(120, rect.width - 32);
-                const idx = Math.floor((x - 16) / (plotW / day7Series.length));
+                const idx = Math.floor((e.clientX - rect.left - 16) / (plotW / day7Series.length));
                 if (idx >= 0 && idx < day7Series.length) {
                     const d = day7Series[idx];
                     vInfo.textContent = `${d.lbl}: ເງິນເຂົ້າ $${d.incUsd.toFixed(0)} • ເງິນອອກ $${d.outUsd.toFixed(0)}`;
@@ -1096,8 +909,7 @@
             cCanvas.addEventListener('mousemove', (e) => {
                 if (!currPieSlices.length) return;
                 const rect = cCanvas.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
+                const x = e.clientX - rect.left, y = e.clientY - rect.top;
                 let hit = -1;
                 currPieSlices.forEach((s, i) => {
                     const dist = Math.hypot(x - s.cx, y - s.cy);
@@ -1118,11 +930,6 @@
             });
         }
 
-        /**
-         * ============================================================================
-         * 5. Render ທຸກພາກສ່ວນຂອງໜ້າແອັດມິນ (Overview, Accounts, Sheet, Settings)
-         * ============================================================================
-         */
         function renderAllAdmin() {
             const badge = document.getElementById('adminDataModeBadge');
             if (adminState.isDemo) {
@@ -1133,30 +940,24 @@
                 badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35';
             }
 
-            // KPIs
             const totalAccs = adminState.accounts.length;
             const actCount = adminState.accounts.filter(a => a.status === 'Active').length;
             const frzCount = adminState.accounts.filter(a => a.status === 'Frozen').length;
             const pndAccCount = adminState.accounts.filter(a => a.status === 'Pending').length;
 
             let approvedVolUsd = 0;
-            let pendingRows = [];
+            const pendingRows = [];
             adminState.activityRows.forEach(r => {
-                if (r.status === 'ສຳເລັດ') {
-                    approvedVolUsd += convertAmountToUsd(r.amount, r.currency);
-                } else if (r.status === 'ລໍຖ້າອະນຸມັດ') {
-                    pendingRows.push(r);
-                }
+                if (r.status === 'ສຳເລັດ') approvedVolUsd += convertAmountToUsd(r.amount, r.currency);
+                else if (r.status === 'ລໍຖ້າອະນຸມັດ') pendingRows.push(r);
             });
 
             document.getElementById('kpiTotalAccounts').textContent = String(totalAccs);
             document.getElementById('kpiAccountsSub').textContent = `Active: ${actCount} • Frozen: ${frzCount} • Pending: ${pndAccCount}`;
             document.getElementById('kpiTransferVolume').textContent = `$${approvedVolUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-            document.getElementById('kpiVolumeSub').textContent = `ອີງຕາມອັດຕາແລກປ່ຽນໃນລະບົບ`;
             document.getElementById('kpiPendingCount').textContent = String(pendingRows.length);
             document.getElementById('kpiSheetRows').textContent = String(adminState.activityRows.length);
 
-            // Pending Approval Queue on Overview
             const pendBox = document.getElementById('overviewPendingList');
             if (!pendingRows.length) {
                 pendBox.innerHTML = `<div class="py-5 text-center text-xs text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800">ບໍ່ມີລາຍການໂອນເງິນທີ່ລໍຖ້າອະນຸມັດໃນຂະນະນີ້</div>`;
@@ -1164,10 +965,7 @@
                 pendBox.innerHTML = pendingRows.map(r => `
                     <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/90 border border-amber-400/35 text-xs">
                         <div>
-                            <div class="font-extrabold text-white">
-                                <span class="font-mono text-amber-300 mr-1.5">${r.id}</span>
-                                ${r.source} ➔ ${r.target}
-                            </div>
+                            <div class="font-extrabold text-white"><span class="font-mono text-amber-300 mr-1.5">${r.id}</span>${r.source} ➔ ${r.target}</div>
                             <div class="text-[11px] text-slate-400 mt-0.5">${r.note || r.type} • ${r.timestamp}</div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -1177,7 +975,6 @@
                         </div>
                     </div>
                 `).join('');
-
                 pendBox.querySelectorAll('.ov-approve-btn').forEach(b => b.addEventListener('click', () => approveTransferRow(b.dataset.appId)));
                 pendBox.querySelectorAll('.ov-reject-btn').forEach(b => b.addEventListener('click', () => rejectTransferRow(b.dataset.rejId)));
             }
@@ -1197,10 +994,7 @@
             const filtered = adminState.accounts.filter(a => {
                 if (stF !== 'all' && a.status !== stF) return false;
                 if (crF !== 'all' && a.currency !== crF) return false;
-                if (q) {
-                    const blob = `${a.id} ${a.name} ${a.handle} ${a.role} ${a.currency}`.toLowerCase();
-                    if (!blob.includes(q)) return false;
-                }
+                if (q && !`${a.id} ${a.name} ${a.handle} ${a.role} ${a.currency}`.toLowerCase().includes(q)) return false;
                 return true;
             });
 
@@ -1216,7 +1010,6 @@
                     : a.status === 'Frozen'
                         ? 'bg-rose-500/20 text-rose-300 border-rose-400/40'
                         : 'bg-amber-500/20 text-amber-300 border-amber-400/40';
-
                 return `
                     <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2.5">
                         <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1234,7 +1027,6 @@
                                 <div class="text-[10px] font-mono text-slate-400">${a.currency}</div>
                             </div>
                         </div>
-
                         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
                             <input type="number" step="any" min="0.01" placeholder="ຍອດປັບ" data-adj-amt="${a.id}" class="w-28 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white">
                             <button type="button" data-dep="${a.id}" class="acc-dep-btn px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-[11px] font-extrabold">+ ຝາກ</button>
@@ -1247,24 +1039,16 @@
                 `;
             }).join('');
 
-            listEl.querySelectorAll('.acc-dep-btn').forEach(btn => {
-                btn.addEventListener('click', () => adjustAccountBalance(btn.dataset.dep, 'deposit'));
-            });
-            listEl.querySelectorAll('.acc-wdr-btn').forEach(btn => {
-                btn.addEventListener('click', () => adjustAccountBalance(btn.dataset.wdr, 'withdraw'));
-            });
+            listEl.querySelectorAll('.acc-dep-btn').forEach(btn => btn.addEventListener('click', () => adjustAccountBalance(btn.dataset.dep, 'deposit')));
+            listEl.querySelectorAll('.acc-wdr-btn').forEach(btn => btn.addEventListener('click', () => adjustAccountBalance(btn.dataset.wdr, 'withdraw')));
             listEl.querySelectorAll('.acc-frz-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const acc = adminState.accounts.find(x => x.id === btn.dataset.frz);
                     if (!acc) return;
                     acc.status = acc.status === 'Frozen' ? 'Active' : 'Frozen';
                     appendActivityRow({
-                        type: 'ຄວາມປອດໄພ',
-                        source: acc.id,
-                        target: 'SYSTEM',
-                        amount: 0,
-                        currency: acc.currency,
-                        status: 'ສຳເລັດ',
+                        type: 'ຄວາມປອດໄພ', source: acc.id, target: 'SYSTEM', amount: 0,
+                        currency: acc.currency, status: 'ສຳເລັດ',
                         note: acc.status === 'Frozen' ? 'ອາຍັດບັນຊີໂດຍແອັດມິນ' : 'ປົດອາຍັດບັນຊີໂດຍແອັດມິນ'
                     });
                     toastLao(`ປ່ຽນສະຖານະ ${acc.id} ເປັນ ${acc.status} ແລ້ວ`, '🛡️');
@@ -1281,18 +1065,12 @@
                 toastLao('ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຫຼາຍກວ່າ 0', '⚠️', true);
                 return;
             }
-            if (kind === 'deposit') {
-                acc.balance = (parseFloat(acc.balance) || 0) + val;
-            } else {
-                acc.balance = Math.max(0, (parseFloat(acc.balance) || 0) - val);
-            }
+            acc.balance = kind === 'deposit'
+                ? (parseFloat(acc.balance) || 0) + val
+                : Math.max(0, (parseFloat(acc.balance) || 0) - val);
             appendActivityRow({
-                type: 'ຝາກ/ຖອນ',
-                source: acc.id,
-                target: 'SYSTEM',
-                amount: val,
-                currency: acc.currency,
-                status: 'ສຳເລັດ',
+                type: 'ຝາກ/ຖອນ', source: acc.id, target: 'SYSTEM', amount: val,
+                currency: acc.currency, status: 'ສຳເລັດ',
                 note: kind === 'deposit' ? 'ແອັດມິນຝາກເງິນເຂົ້າບັນຊີ' : 'ແອັດມິນຖອນເງິນອອກຈາກບັນຊີ'
             });
             if (inp) inp.value = '';
@@ -1302,13 +1080,11 @@
         }
 
         function renderAdminSheetTable() {
-            // ອັບເດດ Select ຕົ້ນທາງ/ປາຍທາງໃນຟອມເພີ່ມແຖວຊີດ
             const accOpts = adminState.accounts.map(a => `<option value="${a.id}">${a.id} • ${a.name}</option>`).join('') +
                 `<option value="GLOBAL-EXT">GLOBAL-EXT (ບັນຊີພາຍນອກ)</option>`;
             const srcSel = document.getElementById('msSourceAcc');
             const tgtSel = document.getElementById('msTargetAcc');
-            const prevSrc = srcSel.value;
-            const prevTgt = tgtSel.value;
+            const prevSrc = srcSel.value, prevTgt = tgtSel.value;
             srcSel.innerHTML = accOpts;
             tgtSel.innerHTML = accOpts;
             if (prevSrc) srcSel.value = prevSrc;
@@ -1321,10 +1097,7 @@
             const filtered = adminState.activityRows.filter(r => {
                 if (tF !== 'all' && r.type !== tF) return false;
                 if (sF !== 'all' && r.status !== sF) return false;
-                if (qF) {
-                    const blob = `${r.id} ${r.timestamp} ${r.type} ${r.source} ${r.target} ${r.status} ${r.note}`.toLowerCase();
-                    if (!blob.includes(qF)) return false;
-                }
+                if (qF && !`${r.id} ${r.timestamp} ${r.type} ${r.source} ${r.target} ${r.status} ${r.note}`.toLowerCase().includes(qF)) return false;
                 return true;
             });
 
@@ -1340,12 +1113,10 @@
                     : r.status === 'ລໍຖ້າອະນຸມັດ'
                         ? 'bg-amber-500/20 text-amber-300'
                         : 'bg-rose-500/20 text-rose-300';
-
                 const actionBtns = r.status === 'ລໍຖ້າອະນຸມັດ'
                     ? `<button type="button" data-sh-app="${r.id}" class="sh-app-btn px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[11px]">✓ ອະນຸມັດ</button>
                        <button type="button" data-sh-rej="${r.id}" class="sh-rej-btn px-2 py-1 rounded-lg bg-rose-500/25 text-rose-200 font-extrabold text-[11px]">✕ ປະຕິເສດ</button>`
                     : '';
-
                 return `
                     <tr class="hover:bg-slate-900/70 transition">
                         <td class="py-2.5 px-3 font-mono font-bold text-emerald-300 whitespace-nowrap">${r.id}</td>
@@ -1389,15 +1160,9 @@
             document.getElementById('cfgFirebaseJson').value = adminState.firebaseConfigJson || '';
         }
 
-        /**
-         * ============================================================================
-         * 6. ນຳທາງ Sidebar, Forms, Export CSV/JSON & Fresh/Demo Reset
-         * ============================================================================
-         */
         function switchAdminSection(secKey) {
             adminState.activeSection = secKey;
             saveAdminState();
-
             document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
             document.querySelectorAll('.side-nav-btn').forEach(b => {
                 const active = b.dataset.sec === secKey;
@@ -1405,17 +1170,9 @@
                     ? 'side-nav-btn w-full text-left px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 shadow flex items-center gap-2.5 transition'
                     : 'side-nav-btn w-full text-left px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white hover:bg-slate-800/80 flex items-center gap-2.5 transition';
             });
-
-            const map = {
-                overview: 'secOverview',
-                accounts: 'secAccounts',
-                sheet: 'secSheet',
-                settings: 'secSettings'
-            };
+            const map = { overview: 'secOverview', accounts: 'secAccounts', sheet: 'secSheet', settings: 'secSettings' };
             const targetEl = document.getElementById(map[secKey] || 'secOverview');
             if (targetEl) targetEl.classList.remove('hidden');
-
-            // ປິດ Mobile Drawer ຫຼັງເລືອກເມນູ
             document.getElementById('adminSidebar').classList.add('-translate-x-full');
             document.getElementById('drawerBackdrop').classList.add('hidden');
             renderAllAdmin();
@@ -1435,17 +1192,11 @@
         function exportAdminSheetCsv() {
             const headers = ['ID', 'Timestamp', 'Type', 'Source', 'Target', 'Amount', 'Currency', 'Status', 'Note'];
             const lines = adminState.activityRows.map(r => [
-                r.id,
-                `"${r.timestamp}"`,
-                `"${r.type}"`,
-                `"${r.source}"`,
-                `"${r.target}"`,
-                r.amount,
-                r.currency,
-                `"${r.status}"`,
-                `"${String(r.note || '').replace(/"/g, '""')}"`
+                r.id, `"${r.timestamp}"`, `"${r.type}"`, `"${r.source}"`, `"${r.target}"`,
+                r.amount, r.currency, `"${r.status}"`, `"${String(r.note || '').replace(/"/g, '""')}"`
             ].join(','));
-            const csv = '\uFEFF' + [headers.join(','), ...lines].join('\n');
+            const csv = '﻿' + [headers.join(','), ...lines].join('
+');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1456,7 +1207,6 @@
             toastLao('ສົ່ງອອກຊີດເປັນໄຟລ໌ CSV ແລ້ວ', '📊');
         }
 
-        // Sidebar & Drawer Listeners
         document.querySelectorAll('.side-nav-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 adminAudio.playClick();
@@ -1474,7 +1224,6 @@
             document.getElementById('drawerBackdrop').classList.add('hidden');
         });
 
-        // PIN Lock & Sound
         document.getElementById('btnAdminSoundToggle').addEventListener('click', () => {
             const muted = adminAudio.toggleMute();
             document.getElementById('adminSoundIcon').textContent = muted ? '🔇' : '🔊';
@@ -1484,7 +1233,6 @@
         document.getElementById('btnLockAdminNow').addEventListener('click', () => {
             adminState.pinEnabled = true;
             saveAdminState();
-            adminUnlocked = false;
             document.getElementById('adminPinInput').value = '';
             document.getElementById('adminPinErrMsg').classList.add('hidden');
             document.getElementById('adminPinOverlay').classList.remove('hidden');
@@ -1493,7 +1241,6 @@
         document.getElementById('btnUnlockAdminPin').addEventListener('click', () => {
             const code = (document.getElementById('adminPinInput').value || '').trim();
             if (hashAdminPin(code) === adminState.pinHash) {
-                adminUnlocked = true;
                 document.getElementById('adminPinOverlay').classList.add('hidden');
                 adminAudio.playSuccess();
                 toastLao('ປົດລັອກໜ້າແອັດມິນສຳເລັດແລ້ວ', '🛡️');
@@ -1503,25 +1250,21 @@
             }
         });
 
-        // Fresh vs Demo Data Reset
-        function applyFreshMode() {
+        document.getElementById('btnSideFreshData').addEventListener('click', () => {
             adminState = createFreshAdminState();
             saveAdminState();
             toastLao('ເລີ່ມຂໍ້ມູນໃໝ່ (Fresh Mode) ແລ້ວ', '🌱');
             renderAllAdmin();
-        }
-        function applyDemoMode() {
+        });
+
+        document.getElementById('btnSideDemoData').addEventListener('click', () => {
             adminState = createDemoAdminState();
             saveAdminState();
             adminAudio.playSuccess();
             toastLao('ໂຫຼດຂໍ້ມູນຕົວຢ່າງ (Demo Data) ແລ້ວ', '🧪');
             renderAllAdmin();
-        }
+        });
 
-        document.getElementById('btnSideFreshData').addEventListener('click', applyFreshMode);
-        document.getElementById('btnSideDemoData').addEventListener('click', applyDemoMode);
-
-        // Quick Actions on Overview
         document.getElementById('qaApproveFirstPending').addEventListener('click', () => {
             const firstPend = adminState.activityRows.find(r => r.status === 'ລໍຖ້າອະນຸມັດ');
             if (!firstPend) {
@@ -1537,7 +1280,6 @@
         document.getElementById('btnSheetCsv').addEventListener('click', exportAdminSheetCsv);
         document.getElementById('btnSheetJson').addEventListener('click', exportAdminJson);
 
-        // Create Account Form
         document.getElementById('createAccountForm').addEventListener('submit', (e) => {
             e.preventDefault();
             const name = document.getElementById('accNameInput').value.trim();
@@ -1550,26 +1292,11 @@
             if (!name || !handle) return;
 
             const accId = customId || `ACC-${Math.floor(1000 + Math.random() * 8999)}`;
-            adminState.accounts.unshift({
-                id: accId,
-                name,
-                handle,
-                currency,
-                balance: initBal,
-                role,
-                status
-            });
-
+            adminState.accounts.unshift({ id: accId, name, handle, currency, balance: initBal, role, status });
             appendActivityRow({
-                type: 'ປັບຍອດ',
-                source: 'SYSTEM',
-                target: accId,
-                amount: initBal,
-                currency,
-                status: 'ສຳເລັດ',
-                note: `ສ້າງບັນຊີໃໝ່ (${name} • ${role})`
+                type: 'ປັບຍອດ', source: 'SYSTEM', target: accId, amount: initBal,
+                currency, status: 'ສຳເລັດ', note: `ສ້າງບັນຊີໃໝ່ (${name} • ${role})`
             });
-
             document.getElementById('createAccountForm').reset();
             adminAudio.playSuccess();
             toastLao(`ສ້າງບັນຊີ ${accId} ສຳເລັດແລ້ວ`, '👥');
@@ -1580,7 +1307,6 @@
             document.getElementById(id).addEventListener('input', renderAccountsDirectory);
         });
 
-        // Manual Sheet Row Form (with automatic approval threshold check)
         document.getElementById('manualSheetRowForm').addEventListener('submit', (e) => {
             e.preventDefault();
             const type = document.getElementById('msType').value;
@@ -1599,30 +1325,18 @@
             if (type === 'ໂອນເງິນ' && amtUsd >= adminState.approvalThresholdUsd) {
                 status = 'ລໍຖ້າອະນຸມັດ';
             }
-
             if (status === 'ສຳເລັດ' && amount > 0) {
+                const rRow = adminState.fxRates[currency] || 1;
                 if (type === 'ຝາກ/ຖອນ' || type === 'ປັບຍອດ') {
                     const acc = adminState.accounts.find(a => a.id === source);
-                    if (acc) {
-                        const rSrc = adminState.fxRates[acc.currency] || 1;
-                        const rRow = adminState.fxRates[currency] || 1;
-                        acc.balance = (parseFloat(acc.balance) || 0) + (amount / rRow) * rSrc;
-                    }
+                    if (acc) acc.balance = (parseFloat(acc.balance) || 0) + (amount / rRow) * (adminState.fxRates[acc.currency] || 1);
                 } else if (type === 'ໂອນເງິນ') {
                     const sAcc = adminState.accounts.find(a => a.id === source);
                     const tAcc = adminState.accounts.find(a => a.id === target);
-                    const rRow = adminState.fxRates[currency] || 1;
-                    if (sAcc) {
-                        const rS = adminState.fxRates[sAcc.currency] || 1;
-                        sAcc.balance = Math.max(0, (parseFloat(sAcc.balance) || 0) - (amount / rRow) * rS);
-                    }
-                    if (tAcc) {
-                        const rT = adminState.fxRates[tAcc.currency] || 1;
-                        tAcc.balance = (parseFloat(tAcc.balance) || 0) + (amount / rRow) * rT;
-                    }
+                    if (sAcc) sAcc.balance = Math.max(0, (parseFloat(sAcc.balance) || 0) - (amount / rRow) * (adminState.fxRates[sAcc.currency] || 1));
+                    if (tAcc) tAcc.balance = (parseFloat(tAcc.balance) || 0) + (amount / rRow) * (adminState.fxRates[tAcc.currency] || 1);
                 }
             }
-
             appendActivityRow({ type, source, target, amount, currency, status, note });
             document.getElementById('msAmount').value = '';
             document.getElementById('msNote').value = '';
@@ -1635,7 +1349,6 @@
             document.getElementById(id).addEventListener('input', renderAdminSheetTable);
         });
 
-        // System Settings Save Handlers
         document.getElementById('btnSaveFxRates').addEventListener('click', () => {
             const lak = parseFloat(document.getElementById('cfgRateLak').value);
             const vnd = parseFloat(document.getElementById('cfgRateVnd').value);
@@ -1697,17 +1410,11 @@
                 method: 'POST',
                 mode: 'no-cors',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    source: 'Admin Control Hub',
-                    exportedAt: new Date().toISOString(),
-                    rows: adminState.activityRows
-                })
+                body: JSON.stringify({ source: 'Admin Control Hub', exportedAt: new Date().toISOString(), rows: adminState.activityRows })
             }).then(() => {
                 adminAudio.playSuccess();
                 toastLao('ທົດສອບສົ່ງຂໍ້ມູນຊີດໄປ Webhook ແລ້ວ', '🚀');
-            }).catch(() => {
-                toastLao('ເກີດຂໍ້ຜິດພາດໃນການສົ່ງຂໍ້ມູນ', '⚠️', true);
-            });
+            }).catch(() => toastLao('ເກີດຂໍ້ຜິດພາດໃນການສົ່ງຂໍ້ມູນ', '⚠️', true));
         });
 
         window.addEventListener('resize', () => {
