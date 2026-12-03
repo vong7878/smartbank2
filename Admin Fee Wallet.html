@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartBank — Admin Fee Wallet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-5">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">
+          <span>Admin Fee Wallet Console</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">
+          ຫ້ອງກະເປົາແອັດມິນ (Admin Fee Wallet)
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          ຈັດການຍອດຄ່າທຳນຽມ, ຮັບຄ່າບໍລິການ/ຄ່າອື່ນໆ ແລະ ຖອນເງິນອອກຜ່ານ Google Apps Script
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="btnPing"
+          class="px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+        >
+          ທົດສອບເຊື່ອມຕໍ່ (Ping)
+        </button>
+        <button
+          id="btnLoadWallet"
+          class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
+        >
+          ໂຫຼດຂໍ້ມູນກະເປົາ
+        </button>
+      </div>
+    </div>
+
+    <!-- Status Banner -->
+    <div id="statusBox" class="hidden rounded-xl px-4 py-3 text-sm border"></div>
+
+    <!-- Connection & Auth Config -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-lg">
+      <h2 class="text-base font-semibold text-white mb-4">1. ການຕັ້ງຄ່າການເຊື່ອມຕໍ່ (Apps Script Web App)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="md:col-span-2">
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Web App URL (/exec)</label>
+          <input
+            id="gasUrl"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Room</label>
+          <input
+            id="roomInput"
+            type="text"
+            value="MAIN"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white uppercase focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1.5">Admin PIN</label>
+          <input
+            id="adminPinInput"
+            type="password"
+            value="2026"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Wallets Summary Cards -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">2. ຍອດກະເປົາແອັດມິນຕາມສະກຸນເງິນ</h2>
+        <span id="lastSyncText" class="text-xs text-slate-400">ຍັງບໍ່ທັນຊິ້ງຂໍ້ມູນ</span>
+      </div>
+      <div id="walletsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 text-sm text-slate-400">
+          ກົດ "ໂຫຼດຂໍ້ມູນກະເປົາ" ເພື່ອດຶງຂໍ້ມູນຈາກ Google Sheets
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions: Collect Fee & Withdraw -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Collect Fee / Other Charges -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-white">3. ຮັບຄ່າທຳນຽມ / ຄ່າບໍລິການ / ຄ່າອື່ນໆ</h2>
+          <p class="text-xs text-slate-400 mt-0.5">ສົ່ງຄຳສັ່ງ <code class="text-emerald-400">collect_fee</code> ເຂົ້າກະເປົາແອັດມິນ</p>
+        </div>
+
+        <form id="collectForm" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">ບັນຊີລູກຄ້າ (fromAccountId)</label>
+              <input
+                id="feeCustomerId"
+                type="text"
+                placeholder="ເຊັ່ນ ACC001"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">ປະເພດຄ່າ (feeType)</label>
+              <select
+                id="feeType"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+              >
+                <option value="SERVICE_FEE">SERVICE_FEE (ຄ່າບໍລິການ)</option>
+                <option value="TRANSFER_FEE">TRANSFER_FEE (ຄ່າທຳນຽມໂອນ)</option>
+                <option value="PENALTY">PENALTY (ຄ່າປັບ/ຄ່າຊ້າ)</option>
+                <option value="OTHER_FEE">OTHER_FEE (ຄ່າອື່ນໆ)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">ຈຳນວນເງິນ (amount)</label>
+              <input
+                id="feeAmount"
+                type="number"
+                step="any"
+                min="0.01"
+                required
+                placeholder="5000"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">ສະກຸນເງິນ (currency)</label>
+              <select
+                id="feeCurrency"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+              >
+                <option value="LAK">LAK</option>
+                <option value="THB">THB</option>
+                <option value="USD">USD</option>
+                <option value="VND">VND</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">ໝາຍເຫດ (note)</label>
+            <input
+              id="feeNote"
+              type="text"
+              placeholder="ລາຍລະອຽດຄ່າທຳນຽມ ຫຼື ຄ່າອື່ນໆ"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 select-none cursor-pointer">
+            <input id="deductFromCustomer" type="checkbox" checked class="rounded border-slate-600 bg-slate-950 text-emerald-500" />
+            <span>ຫັກເງິນຈາກບັນຊີລູກຄ້າໂດຍກົງ (ຖ້າບໍ່ເລືອກຈະເປັນການບັນທຶກຄ່າພາຍນອກ)</span>
+          </label>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
+          >
+            ບັນທຶກຮັບຄ່າທຳນຽມ / ຄ່າອື່ນໆ
+          </button>
+        </form>
+      </section>
+
+      <!-- Withdraw From Admin Wallet -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-white">4. ຖອນເງິນອອກຈາກກະເປົາແອັດມິນ</h2>
+          <p class="text-xs text-slate-400 mt-0.5">ສົ່ງຄຳສັ່ງ <code class="text-amber-400">withdraw_admin</code> (ຕ້ອງໃຊ້ Admin PIN)</p>
+        </div>
+
+        <form id="withdrawForm" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">ຈຳນວນທີ່ຖອນ (amount)</label>
+              <input
+                id="wdAmount"
+                type="number"
+                step="any"
+                min="0.01"
+                required
+                placeholder="10000"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">ສະກຸນເງິນ (currency)</label>
+              <select
+                id="wdCurrency"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+              >
+                <option value="LAK">LAK</option>
+                <option value="THB">THB</option>
+                <option value="USD">USD</option>
+                <option value="VND">VND</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">ບັນຊີ / ປາຍທາງຮັບເງິນ (destination)</label>
+            <input
+              id="wdDestination"
+              type="text"
+              placeholder="ເຊັ່ນ LAO SMART BANK - 101681688 (Vongvilay SAISATHONE)"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">ໝາຍເຫດການຖອນ (note)</label>
+            <input
+              id="wdNote"
+              type="text"
+              placeholder="ຖອນຄ່າທຳນຽມປະຈຳວັນ/ປະຈຳເດືອນ"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-xl text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+          >
+            ຢືນຢັນຖອນເງິນຈາກກະເປົາແອັດມິນ
+          </button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Withdrawals History Table -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <h2 class="text-base font-semibold text-white">5. ປະຫວັດການຖອນເງິນຈາກກະເປົາແອັດມິນ</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
+              <th class="py-2.5 px-3">Payout ID</th>
+              <th class="py-2.5 px-3">ເວລາ</th>
+              <th class="py-2.5 px-3">ຈຳນວນ</th>
+              <th class="py-2.5 px-3">ຍອດຄົງເຫຼືອຫຼັງຖອນ</th>
+              <th class="py-2.5 px-3">ປາຍທາງ</th>
+              <th class="py-2.5 px-3">ໝາຍເຫດ</th>
+            </tr>
+          </thead>
+          <tbody id="withdrawalsBody" class="divide-y divide-slate-800/70 text-slate-200">
+            <tr>
+              <td colspan="6" class="py-4 px-3 text-center text-slate-500">ຍັງບໍ່ມີຂໍ້ມູນການຖອນ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "smartbank_admin_wallet_cfg_v1";
+
+    const els = {
+      gasUrl: document.getElementById("gasUrl"),
+      roomInput: document.getElementById("roomInput"),
+      adminPinInput: document.getElementById("adminPinInput"),
+      btnPing: document.getElementById("btnPing"),
+      btnLoadWallet: document.getElementById("btnLoadWallet"),
+      statusBox: document.getElementById("statusBox"),
+      lastSyncText: document.getElementById("lastSyncText"),
+      walletsGrid: document.getElementById("walletsGrid"),
+      collectForm: document.getElementById("collectForm"),
+      feeCustomerId: document.getElementById("feeCustomerId"),
+      feeType: document.getElementById("feeType"),
+      feeAmount: document.getElementById("feeAmount"),
+      feeCurrency: document.getElementById("feeCurrency"),
+      feeNote: document.getElementById("feeNote"),
+      deductFromCustomer: document.getElementById("deductFromCustomer"),
+      withdrawForm: document.getElementById("withdrawForm"),
+      wdAmount: document.getElementById("wdAmount"),
+      wdCurrency: document.getElementById("wdCurrency"),
+      wdDestination: document.getElementById("wdDestination"),
+      wdNote: document.getElementById("wdNote"),
+      withdrawalsBody: document.getElementById("withdrawalsBody"),
+    };
+
+    function saveConfig() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        gasUrl: els.gasUrl.value.trim(),
+        room: els.roomInput.value.trim().toUpperCase() || "MAIN",
+        adminPin: els.adminPinInput.value
+      }));
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.gasUrl) els.gasUrl.value = cfg.gasUrl;
+        if (cfg.room) els.roomInput.value = cfg.room;
+        if (cfg.adminPin) els.adminPinInput.value = cfg.adminPin;
+      } catch (_) {}
+    }
+
+    function showStatus(msg, type = "info") {
+      els.statusBox.classList.remove(
+        "hidden",
+        "bg-emerald-500/10", "text-emerald-300", "border-emerald-500/30",
+        "bg-rose-500/10", "text-rose-300", "border-rose-500/30",
+        "bg-sky-500/10", "text-sky-300", "border-sky-500/30"
+      );
+      if (type === "success") {
+        els.statusBox.classList.add("bg-emerald-500/10", "text-emerald-300", "border-emerald-500/30");
+      } else if (type === "error") {
+        els.statusBox.classList.add("bg-rose-500/10", "text-rose-300", "border-rose-500/30");
+      } else {
+        els.statusBox.classList.add("bg-sky-500/10", "text-sky-300", "border-sky-500/30");
+      }
+      els.statusBox.textContent = msg;
+    }
+
+    function getEndpoint() {
+      const url = els.gasUrl.value.trim();
+      if (!url) throw new Error("ກະລຸນາໃສ່ Web App URL (/exec) ກ່ອນ");
+      saveConfig();
+      return url;
+    }
+
+    function formatNum(n) {
+      return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function getDeviceMeta() {
+      return {
+        deviceId: "web-admin-" + (navigator.platform || "browser").slice(0, 16),
+        deviceLabel: "Admin Fee Wallet HTML"
+      };
+    }
+
+    async function callGet(params) {
+      const base = getEndpoint();
+      const qs = new URLSearchParams(params);
+      const sep = base.includes("?") ? "&" : "?";
+      const res = await fetch(base + sep + qs.toString(), { method: "GET" });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "GET request failed");
+      return data;
+    }
+
+    async function callPost(payload) {
+      const url = getEndpoint();
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          ...payload,
+          room: els.roomInput.value.trim().toUpperCase() || "MAIN",
+          ...getDeviceMeta()
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "POST request failed");
+      return data;
+    }
+
+    function renderWallets(wallets = []) {
+      if (!wallets.length) {
+        els.walletsGrid.innerHTML = `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 text-sm text-slate-400">
+            ຍັງບໍ່ມີກະເປົາແອັດມິນໃນ Room ນີ້ (ຈະສ້າງອັດຕະໂນມັດເມື່ອມີການຮັບຄ່າທຳນຽມ/ຄ່າອື່ນໆ)
+          </div>
+        `;
+        return;
+      }
+
+      els.walletsGrid.innerHTML = wallets.map(w => `
+        <div class="bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-5 space-y-3 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg">${w.walletId}</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200">${w.currency}</span>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">ຍອດຄົງເຫຼືອ (Balance)</div>
+            <div class="text-2xl font-bold text-white mt-0.5">${formatNum(w.balance)} <span class="text-sm font-normal text-slate-400">${w.currency}</span></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-xs">
+            <div>
+              <div class="text-slate-400">ຮັບສະສົມ</div>
+              <div class="font-semibold text-emerald-400 mt-0.5">${formatNum(w.totalCollected)}</div>
+            </div>
+            <div>
+              <div class="text-slate-400">ຖອນອອກແລ້ວ</div>
+              <div class="font-semibold text-amber-400 mt-0.5">${formatNum(w.totalWithdrawn)}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderWithdrawals(list = []) {
+      if (!list.length) {
+        els.withdrawalsBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-4 px-3 text-center text-slate-500">ຍັງບໍ່ມີປະຫວັດການຖອນ</td>
+          </tr>
+        `;
+        return;
+      }
+
+      const sorted = [...list].reverse();
+      els.withdrawalsBody.innerHTML = sorted.map(item => {
+        const dt = item.timestamp ? new Date(item.timestamp).toLocaleString() : (item.isoTime || "-");
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-mono text-xs text-amber-300">${item.payoutId}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-400">${dt}</td>
+            <td class="py-2.5 px-3 font-semibold text-amber-400">${formatNum(item.amount)} ${item.currency}</td>
+            <td class="py-2.5 px-3 text-slate-200">${formatNum(item.balanceAfter)} ${item.currency}</td>
+            <td class="py-2.5 px-3 text-slate-300">${item.destination || "-"}</td>
+            <td class="py-2.5 px-3 text-slate-400">${item.note || "-"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadAdminWalletData() {
+      const room = els.roomInput.value.trim().toUpperCase() || "MAIN";
+      const adminPin = els.adminPinInput.value;
+      const data = await callGet({
+        action: "admin_wallet",
+        room,
+        adminPin
+      });
+      renderWallets(data.wallets || []);
+      renderWithdrawals(data.withdrawals || []);
+      els.lastSyncText.textContent = "ຊິ້ງລ່າສຸດ: " + new Date().toLocaleTimeString();
+      return data;
+    }
+
+    els.btnPing.addEventListener("click", async () => {
+      try {
+        const res = await callGet({
+          action: "ping",
+          room: els.roomInput.value.trim().toUpperCase() || "MAIN"
+        });
+        showStatus(`ເຊື່ອມຕໍ່ສຳເລັດ: ${res.service} (Room: ${res.room})`, "success");
+      } catch (err) {
+        showStatus("ເຊື່ອມຕໍ່ບໍ່ສຳເລັດ: " + err.message, "error");
+      }
+    });
+
+    els.btnLoadWallet.addEventListener("click", async () => {
+      try {
+        await loadAdminWalletData();
+        showStatus("ໂຫຼດຂໍ້ມູນກະເປົາແອັດມິນສຳເລັດແລ້ວ", "success");
+      } catch (err) {
+        showStatus("ໂຫຼດຂໍ້ມູນບໍ່ສຳເລັດ: " + err.message, "error");
+      }
+    });
+
+    els.collectForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const amount = Number(els.feeAmount.value);
+        if (!amount || amount <= 0) throw new Error("ຈຳນວນເງິນຕ້ອງຫຼາຍກວ່າ 0");
+
+        const payload = {
+          action: "collect_fee",
+          fromAccountId: els.feeCustomerId.value.trim(),
+          feeType: els.feeType.value,
+          amount,
+          currency: els.feeCurrency.value,
+          deductFromCustomer: els.deductFromCustomer.checked,
+          note: els.feeNote.value.trim()
+        };
+
+        const out = await callPost(payload);
+        els.feeAmount.value = "";
+        els.feeNote.value = "";
+        await loadAdminWalletData();
+        showStatus(
+          `ບັນທຶກຄ່າທຳນຽມສຳເລັດ (${out.result.txId}) — ຍອດກະເປົາແອັດມິນ: ${formatNum(out.result.adminWalletBalance)} ${out.result.currency}`,
+          "success"
+        );
+      } catch (err) {
+        showStatus("ບັນທຶກຄ່າທຳນຽມບໍ່ສຳເລັດ: " + err.message, "error");
+      }
+    });
+
+    els.withdrawForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const amount = Number(els.wdAmount.value);
+        if (!amount || amount <= 0) throw new Error("ຈຳນວນທີ່ຖອນຕ້ອງຫຼາຍກວ່າ 0");
+
+        const payload = {
+          action: "withdraw_admin",
+          adminPin: els.adminPinInput.value,
+          amount,
+          currency: els.wdCurrency.value,
+          destination: els.wdDestination.value.trim(),
+          note: els.wdNote.value.trim()
+        };
+
+        const out = await callPost(payload);
+        els.wdAmount.value = "";
+        els.wdNote.value = "";
+        await loadAdminWalletData();
+        showStatus(
+          `ຖອນເງິນສຳເລັດ (${out.result.payoutId}) — ຖອນ ${formatNum(out.result.withdrawnAmount)} ${out.result.currency}, ຄົງເຫຼືອ ${formatNum(out.result.balanceAfter)} ${out.result.currency}`,
+          "success"
+        );
+      } catch (err) {
+        showStatus("ຖອນເງິນບໍ່ສຳເລັດ: " + err.message, "error");
+      }
+    });
+
+    loadConfig();
+  </script>
+</body>
+</html>
