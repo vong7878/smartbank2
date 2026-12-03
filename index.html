@@ -1216,44 +1216,41 @@ function renderAdminSheetTable() {
         return true;
     });
 
-    // ... ສ່ວນ render ຕາຕະລາງຕໍ່ໄປ
+    const tbody = document.getElementById('adminSheetTbody');
+    if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">ບໍ່ພົບແຖວຂໍ້ມູນໃນຊີດບັນທຶກການເຄື່ອນໄຫວ</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(r => {
+        const stBadge = r.status === 'ສຳເລັດ'
+            ? 'bg-emerald-500/20 text-emerald-300'
+            : r.status === 'ລໍຖ້າອະນຸມັດ'
+                ? 'bg-amber-500/20 text-amber-300'
+                : 'bg-rose-500/20 text-rose-300';
+        const actionBtns = r.status === 'ລໍຖ້າອະນຸມັດ'
+            ? `<button type="button" data-sh-app="${r.id}" class="sh-app-btn px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[11px]">✓ ອະນຸມັດ</button>
+               <button type="button" data-sh-rej="${r.id}" class="sh-rej-btn px-2 py-1 rounded-lg bg-rose-500/25 text-rose-200 font-extrabold text-[11px]">✕ ປະຕິເສດ</button>`
+            : `<span class="text-[11px] text-slate-500">-</span>`;
+        return `
+            <tr class="hover:bg-slate-900/70 transition">
+                <td class="py-2.5 px-3 font-mono font-bold text-emerald-300 whitespace-nowrap">${r.id}</td>
+                <td class="py-2.5 px-3 font-mono text-[11px] text-slate-400 whitespace-nowrap">${r.timestamp}</td>
+                <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${r.type}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-200 whitespace-nowrap">${r.source}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-200 whitespace-nowrap">${r.target}</td>
+                <td class="py-2.5 px-3 text-right font-extrabold text-amber-300 whitespace-nowrap">${formatInCurrency(r.amount, r.currency)}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-300">${r.currency}</td>
+                <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${stBadge}">${r.status}</span></td>
+                <td class="py-2.5 px-3 text-slate-300 max-w-[220px] truncate">${r.note || '-'}</td>
+                <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1">${actionBtns}</td>
+            </tr>
+        `;
+    }).join('');
+
+    tbody.querySelectorAll('.sh-app-btn').forEach(b => b.addEventListener('click', () => approveTransferRow(b.dataset.shApp)));
+    tbody.querySelectorAll('.sh-rej-btn').forEach(b => b.addEventListener('click', () => rejectTransferRow(b.dataset.shRej)));
 }
-
-            const tbody = document.getElementById('adminSheetTbody');
-            if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">ບໍ່ພົບແຖວຂໍ້ມູນໃນຊີດບັນທຶກການເຄື່ອນໄຫວ</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(r => {
-                const stBadge = r.status === 'ສຳເລັດ'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : r.status === 'ລໍຖ້າອະນຸມັດ'
-                        ? 'bg-amber-500/20 text-amber-300'
-                        : 'bg-rose-500/20 text-rose-300';
-                const actionBtns = r.status === 'ລໍຖ້າອະນຸມັດ'
-                    ? `<button type="button" data-sh-app="${r.id}" class="sh-app-btn px-2 py-1 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[11px]">✓ ອະນຸມັດ</button>
-                       <button type="button" data-sh-rej="${r.id}" class="sh-rej-btn px-2 py-1 rounded-lg bg-rose-500/25 text-rose-200 font-extrabold text-[11px]">✕ ປະຕິເສດ</button>`
-                    : `<span class="text-[11px] text-slate-500">-</span>`;
-                return `
-                    <tr class="hover:bg-slate-900/70 transition">
-                        <td class="py-2.5 px-3 font-mono font-bold text-emerald-300 whitespace-nowrap">${r.id}</td>
-                        <td class="py-2.5 px-3 font-mono text-[11px] text-slate-400 whitespace-nowrap">${r.timestamp}</td>
-                        <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${r.type}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-200 whitespace-nowrap">${r.source}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-200 whitespace-nowrap">${r.target}</td>
-                        <td class="py-2.5 px-3 text-right font-extrabold text-amber-300 whitespace-nowrap">${formatInCurrency(r.amount, r.currency)}</td>
-                        <td class="py-2.5 px-3 font-mono text-slate-300">${r.currency}</td>
-                        <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${stBadge}">${r.status}</span></td>
-                        <td class="py-2.5 px-3 text-slate-300 max-w-[220px] truncate">${r.note || '-'}</td>
-                        <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1">${actionBtns}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            tbody.querySelectorAll('.sh-app-btn').forEach(b => b.addEventListener('click', () => approveTransferRow(b.dataset.shApp)));
-            tbody.querySelectorAll('.sh-rej-btn').forEach(b => b.addEventListener('click', () => rejectTransferRow(b.dataset.shRej)));
-        }
 
         function syncSettingsFormValues() {
             document.getElementById('cfgRateLak').value = adminState.fxRates.LAK;
