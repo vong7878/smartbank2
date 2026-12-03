@@ -561,9 +561,16 @@
             window._admToastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
-        const ADMIN_STORAGE_KEY = 'lao_admin_control_hub_cloud_v1';
-        const DEFAULT_FX_RATES = { USD: 1, LAK: 21500, VND: 25294, THB: 34.68, EUR: 0.923 };
-        const CURRENCY_SYMBOLS = { USD: '$', LAK: '₭', VND: '₫', THB: '฿', EUR: '€' };
+       const ADMIN_STORAGE_KEY = 'lao_admin_control_hub_cloud_v2'; // ປ່ຽນເປັນ v2 ເພື່ອລ້າງຄ່າເລດເກົ່າໃນ Cache
+// ຕັ້ງໃຫ້ຕົງກັບ Apps Script (1 USD = 23,000 LAK, 1 VND = 0.88 LAK -> 23000 / 0.88 = 26136.36 VND)
+const DEFAULT_FX_RATES = {
+    USD: 1,
+    LAK: 23000,
+    VND: 23000 / 0.88,
+    THB: 23000 / 650,
+    EUR: 23000 / 24500
+};
+const CURRENCY_SYMBOLS = { USD: '$', LAK: '₭', VND: '₫', THB: '฿', EUR: '€' };
 
         function hashAdminPin(pinStr) {
             let h = 0x811c9dc5;
@@ -665,13 +672,16 @@
                 const data = await res.json();
                 if (!data.ok) throw new Error(data.error || 'ບໍ່ສາມາດໂຫຼດຂໍ້ມູນໄດ້');
 
-                if (data.rates && Number(data.rates.LAK) > 0) {
-                    const lakPerUsd = Number(data.rates.LAK);
-                    adminState.fxRates.LAK = lakPerUsd;
-                    if (Number(data.rates.VND) > 0) adminState.fxRates.VND = lakPerUsd / Number(data.rates.VND);
-                    if (Number(data.rates.THB) > 0) adminState.fxRates.THB = lakPerUsd / Number(data.rates.THB);
-                    if (Number(data.rates.EUR) > 0) adminState.fxRates.EUR = lakPerUsd / Number(data.rates.EUR);
-                }
+              if (data.rates && Number(data.rates.LAK) > 0) {
+    const lakPerUsd = Number(data.rates.USD || 23000) / Number(data.rates.LAK || 1);
+    adminState.fxRates.LAK = lakPerUsd;
+    if (Number(data.rates.VND) > 0) adminState.fxRates.VND = Number(data.rates.USD) / Number(data.rates.VND);
+    if (Number(data.rates.THB) > 0) adminState.fxRates.THB = Number(data.rates.USD) / Number(data.rates.THB);
+    if (Number(data.rates.EUR) > 0) adminState.fxRates.EUR = Number(data.rates.USD) / Number(data.rates.EUR);
+}
+if (data.dailyLimits && Number(data.dailyLimits.USD) > 0) {
+    adminState.maxTransferUsd = Number(data.dailyLimits.USD);
+}
 
                 adminState.accounts = (data.accounts || []).map(a => ({
                     id: a.accountId,
@@ -1119,27 +1129,50 @@
             });
         }
 
-        async function adjustAccountBalance(accId, kind) {
-            const acc = adminState.accounts.find(x => x.id === accId);
-            const inp = document.querySelector(`input[data-adj-amt="${accId}"]`);
-            const val = parseFloat(inp ? inp.value : '0');
-            if (!acc || isNaN(val) || val <= 0) {
-                toastLao('ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຫຼາຍກວ່າ 0', '⚠️', true);
-                return;
-            }
-            const nextBal = kind === 'deposit'
-                ? (parseFloat(acc.balance) || 0) + val
-                : Math.max(0, (parseFloat(acc.balance) || 0) - val);
-            try {
-                await apiPostAction({
-                    action: 'register_account',
-                    accountId: acc.id,
-                    ownerName: acc.name,
-                    balance: nextBal,
-                    currency: acc.currency,
-                    email: acc.handle,
-                    status: acc.status.toUpperCase()
-                });
+     async function adjustAccountBalance(accId, kind) {
+    const acc = adminState.accounts.find(x => x.id === accId);
+    const inp = document.querySelector(`input[data-adj-amt="${accId}"]`);
+    const val = parseFloat(inp ? inp.value : '0');
+
+    if (!acc || isNaN(val) || val <= 0) {
+        toastLao('ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຫຼາຍກວ່າ 0', '⚠️', true);
+        return;
+    }
+
+    const currentBal = parseFloat(acc.balance) || 0;
+    if (kind === 'withdraw' && val > currentBal) {
+        toastLao(
+            `ຍອດເງິນບໍ່ພຽງພໍ (ຍອດຄົງເຫຼືອ: ${formatInCurrency(currentBal, acc.currency)})`,
+            '⚠️',
+            true
+        );
+        return;
+    }
+
+    const rawNextBal = kind === 'deposit' ? currentBal + val : currentBal - val;
+    const nextBal = Math.round((rawNextBal + Number.EPSILON) * 100) / 100;
+
+    try {
+        await apiPostAction({
+            action: 'register_account',
+            accountId: acc.id,
+            ownerName: acc.name,
+            balance: nextBal,
+            currency: acc.currency,
+            email: acc.handle,
+            status: acc.status.toUpperCase()
+        });
+        if (inp) inp.value = '';
+        adminAudio.playSuccess();
+        toastLao(
+            `${kind === 'deposit' ? 'ຝາກເງິນເຂົ້າ' : 'ຖອນເງິນອອກ'}ບັນຊີ ${acc.id} ສຳເລັດແລ້ວ`,
+            '💳'
+        );
+        await syncFromAppsScript(true);
+    } catch (err) {
+        toastLao('ປັບຍອດບໍ່ສຳເລັດ: ' + err.message, '⚠️', true);
+    }
+}
                 if (inp) inp.value = '';
                 adminAudio.playSuccess();
                 toastLao(`ປັບຍອດບັນຊີ ${acc.id} ໃນ Sheet ສຳເລັດແລ້ວ`, '💳');
