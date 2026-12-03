@@ -1129,25 +1129,7 @@ if (data.dailyLimits && Number(data.dailyLimits.USD) > 0) {
             });
         }
 
-     async function adjustAccountBalance(accId, kind) {
-    const acc = adminState.accounts.find(x => x.id === accId);
-    const inp = document.querySelector(`input[data-adj-amt="${accId}"]`);
-    const val = parseFloat(inp ? inp.value : '0');
 
-    if (!acc || isNaN(val) || val <= 0) {
-        toastLao('ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຫຼາຍກວ່າ 0', '⚠️', true);
-        return;
-    }
-
-    const currentBal = parseFloat(acc.balance) || 0;
-    if (kind === 'withdraw' && val > currentBal) {
-        toastLao(
-            `ຍອດເງິນບໍ່ພຽງພໍ (ຍອດຄົງເຫຼືອ: ${formatInCurrency(currentBal, acc.currency)})`,
-            '⚠️',
-            true
-        );
-        return;
-    }
 
   async function adjustAccountBalance(accId, kind) {
     const acc = adminState.accounts.find(x => x.id === accId);
