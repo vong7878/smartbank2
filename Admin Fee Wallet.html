@@ -266,18 +266,6 @@
 
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwr8hX_Oihm8QJcoUOU3-bNfzpS0vkoE54ZnK_xfsddCh2fSFzwQ6TbhL5vlaprl5lR/exec";
-
-function loadConfig() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const cfg = raw ? JSON.parse(raw) : {};
-    els.gasUrl.value = cfg.gasUrl || DEFAULT_GAS_URL;
-    if (cfg.room) els.roomInput.value = cfg.room;
-    if (cfg.adminPin) els.adminPinInput.value = cfg.adminPin;
-  } catch (_) {
-    els.gasUrl.value = DEFAULT_GAS_URL;
-  }
-}
     const STORAGE_KEY = "smartbank_admin_wallet_cfg_v1";
 
     const els = {
@@ -315,12 +303,13 @@ function loadConfig() {
     function loadConfig() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const cfg = JSON.parse(raw);
-        if (cfg.gasUrl) els.gasUrl.value = cfg.gasUrl;
+        const cfg = raw ? JSON.parse(raw) : {};
+        els.gasUrl.value = cfg.gasUrl || DEFAULT_GAS_URL;
         if (cfg.room) els.roomInput.value = cfg.room;
         if (cfg.adminPin) els.adminPinInput.value = cfg.adminPin;
-      } catch (_) {}
+      } catch (_) {
+        els.gasUrl.value = DEFAULT_GAS_URL;
+      }
     }
 
     function showStatus(msg, type = "info") {
