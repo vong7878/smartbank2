@@ -1149,6 +1149,26 @@ if (data.dailyLimits && Number(data.dailyLimits.USD) > 0) {
         return;
     }
 
+  async function adjustAccountBalance(accId, kind) {
+    const acc = adminState.accounts.find(x => x.id === accId);
+    const inp = document.querySelector(`input[data-adj-amt="${accId}"]`);
+    const val = parseFloat(inp ? inp.value : '0');
+
+    if (!acc || isNaN(val) || val <= 0) {
+        toastLao('ກະລຸນາປ້ອນຈຳນວນເງິນໃຫ້ຫຼາຍກວ່າ 0', '⚠️', true);
+        return;
+    }
+
+    const currentBal = parseFloat(acc.balance) || 0;
+    if (kind === 'withdraw' && val > currentBal) {
+        toastLao(
+            `ຍອດເງິນບໍ່ພຽງພໍ (ຍອດຄົງເຫຼືອ: ${formatInCurrency(currentBal, acc.currency)})`,
+            '⚠️',
+            true
+        );
+        return;
+    }
+
     const rawNextBal = kind === 'deposit' ? currentBal + val : currentBal - val;
     const nextBal = Math.round((rawNextBal + Number.EPSILON) * 100) / 100;
 
@@ -1173,36 +1193,31 @@ if (data.dailyLimits && Number(data.dailyLimits.USD) > 0) {
         toastLao('ປັບຍອດບໍ່ສຳເລັດ: ' + err.message, '⚠️', true);
     }
 }
-                if (inp) inp.value = '';
-                adminAudio.playSuccess();
-                toastLao(`ປັບຍອດບັນຊີ ${acc.id} ໃນ Sheet ສຳເລັດແລ້ວ`, '💳');
-                await syncFromAppsScript(true);
-            } catch (err) {
-                toastLao('ປັບຍອດບໍ່ສຳເລັດ: ' + err.message, '⚠️', true);
-            }
-        }
 
-        function renderAdminSheetTable() {
-            const accOpts = adminState.accounts.map(a => `<option value="${a.id}">${a.id} • ${a.name}</option>`).join('') +
-                `<option value="GLOBAL-EXT">GLOBAL-EXT (ບັນຊີພາຍນອກ)</option>`;
-            const srcSel = document.getElementById('msSourceAcc');
-            const tgtSel = document.getElementById('msTargetAcc');
-            const prevSrc = srcSel.value, prevTgt = tgtSel.value;
-            srcSel.innerHTML = accOpts;
-            tgtSel.innerHTML = accOpts;
-            if (prevSrc) srcSel.value = prevSrc;
-            if (prevTgt) tgtSel.value = prevTgt;
+function renderAdminSheetTable() {
+    const accOpts = adminState.accounts.map(a => `<option value="${a.id}">${a.id} • ${a.name}</option>`).join('') +
+        `<option value="GLOBAL-EXT">GLOBAL-EXT (ບັນຊີພາຍນອກ)</option>`;
+    const srcSel = document.getElementById('msSourceAcc');
+    const tgtSel = document.getElementById('msTargetAcc');
+    const prevSrc = srcSel.value, prevTgt = tgtSel.value;
+    srcSel.innerHTML = accOpts;
+    tgtSel.innerHTML = accOpts;
+    if (prevSrc) srcSel.value = prevSrc;
+    if (prevTgt) tgtSel.value = prevTgt;
 
-            const tF = document.getElementById('shFilterType').value;
-            const sF = document.getElementById('shFilterStatus').value;
-            const qF = (document.getElementById('shFilterSearch').value || '').trim().toLowerCase();
+    const tF = document.getElementById('shFilterType').value;
+    const sF = document.getElementById('shFilterStatus').value;
+    const qF = (document.getElementById('shFilterSearch').value || '').trim().toLowerCase();
 
-            const filtered = adminState.activityRows.filter(r => {
-                if (tF !== 'all' && r.type !== tF) return false;
-                if (sF !== 'all' && r.status !== sF) return false;
-                if (qF && !`${r.id} ${r.timestamp} ${r.type} ${r.source} ${r.target} ${r.status} ${r.note}`.toLowerCase().includes(qF)) return false;
-                return true;
-            });
+    const filtered = adminState.activityRows.filter(r => {
+        if (tF !== 'all' && r.type !== tF) return false;
+        if (sF !== 'all' && r.status !== sF) return false;
+        if (qF && !`${r.id} ${r.timestamp} ${r.type} ${r.source} ${r.target} ${r.status} ${r.note}`.toLowerCase().includes(qF)) return false;
+        return true;
+    });
+
+    // ... ສ່ວນ render ຕາຕະລາງຕໍ່ໄປ
+}
 
             const tbody = document.getElementById('adminSheetTbody');
             if (!filtered.length) {
